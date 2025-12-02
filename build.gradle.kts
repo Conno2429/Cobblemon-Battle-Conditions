@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "io.github.conno2429.cobblemonbattlecondtitions"
-version = "0.1.0-BETA"
+version = "0.2.0-BETA"
 
 architectury {
     platformSetupLoomIde()
@@ -35,13 +35,13 @@ dependencies {
         officialMojangMappings()
         parchment("org.parchmentmc.data:parchment-1.21.1:2024.11.17@zip")
     })
-    modImplementation("net.fabricmc:fabric-loader:0.16.12")
+    modImplementation("net.fabricmc:fabric-loader:0.18.0")
 
-    modApi("net.fabricmc.fabric-api:fabric-api:0.115.4+1.21.1")
+    modApi("net.fabricmc.fabric-api:fabric-api:0.116.7+1.21.1")
 //    modImplementation(fabricApi.module("fabric-command-api-v2", "0.115.4+1.21.1"))
 
     modImplementation("net.fabricmc:fabric-language-kotlin:1.13.2+kotlin.2.1.20")
-    modImplementation("com.cobblemon:fabric:1.6.1+1.21.1")
+    modImplementation("com.cobblemon:fabric:1.7.0+1.21.1")
 
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.10.0")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.10.0")

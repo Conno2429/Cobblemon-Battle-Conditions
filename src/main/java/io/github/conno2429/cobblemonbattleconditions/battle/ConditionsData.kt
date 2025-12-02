@@ -19,5 +19,4 @@ data class WeatherTracker(
     var turns: Int = 0,
     var upkeep: Boolean = false,
     var disabled: Boolean = false
-
 )

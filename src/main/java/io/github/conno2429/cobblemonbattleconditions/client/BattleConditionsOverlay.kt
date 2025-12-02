@@ -18,27 +18,98 @@ import net.minecraft.client.gui.GuiGraphics
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.ResourceLocation
+import org.lwjgl.glfw.GLFW
 
 object BattleConditionsOverlay {
     var isActor: Boolean? = null
     var currentConditionsData: ConditionsData? = null
+
+    val screenWidth: Int
+        get() = Minecraft.getInstance().window.guiScaledWidth
+
+    val screenHeight: Int
+        get() = Minecraft.getInstance().window.guiScaledHeight
+
+    const val TEXTURE_WIDTH = 169;
+    const val TEXTURE_HEIGHT = 101;
+
+    val defaultX: Double
+        get() = (screenWidth - 181).toDouble()
+
+    val defaultY: Double
+        get() = ((screenHeight - TEXTURE_HEIGHT) / 2).toDouble()
+
+    var posX: Double = defaultX
+        get() {
+            val maxX = screenWidth - TEXTURE_WIDTH - 12
+            return field.coerceIn(12.0, maxX.toDouble())
+        }
+
+    var posY: Double = defaultY
+        get() {
+            val maxY = screenHeight - TEXTURE_HEIGHT - 12
+            return field.coerceIn(12.0, maxY.toDouble())
+        }
+
+    private const val BAR_HEIGHT = 6
+
+    private var dragging = false
+    private var dragOffsetX = 0.0
+    private var dragOffsetY = 0.0
 
     fun onBattleDataReceived(isActorFromPacket: Boolean, conditionsData: ConditionsData) {
         isActor = isActorFromPacket
         currentConditionsData = conditionsData
     }
 
+    private fun isInsideTopBar(mouseX: Double, mouseY: Double): Boolean {
+        val x = posX
+        val y = posY
+        val inside = mouseX >= x &&
+                mouseX <= x + TEXTURE_WIDTH &&
+                mouseY >= y &&
+                mouseY <= y + BAR_HEIGHT
+
+        return inside
+    }
+
+    private fun updateDrag() {
+        val mc = Minecraft.getInstance()
+        val window = mc.window
+        val mouse = mc.mouseHandler
+
+        val mouseX = mouse.xpos() * window.guiScaledWidth / window.width.toDouble()
+        val mouseY = mouse.ypos() * window.guiScaledHeight / window.height.toDouble()
+
+        val leftDown = GLFW.glfwGetMouseButton(window.window, GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS
+        val inTopBar = isInsideTopBar(mouseX, mouseY)
+
+        if (!dragging && leftDown && inTopBar) {
+            dragging = true
+            dragOffsetX = mouseX - posX
+            dragOffsetY = mouseY - posY
+        }
+
+        if (dragging && leftDown) {
+            val newX = mouseX - dragOffsetX
+            val newY = mouseY - dragOffsetY
+
+            posX = newX
+            posY = newY
+        }
+
+        if (dragging && !leftDown) {
+            dragging = false
+        }
+    }
+
     fun renderConditionsOverlay(context: GuiGraphics) {
+        updateDrag()
+
         val textureLocation = ResourceLocation.fromNamespaceAndPath("cobblemon", "textures/gui/battle/battle_log_expanded.png");
 
-        val screenWidth = Minecraft.getInstance().window.guiScaledWidth
-        val screenHeight = Minecraft.getInstance().window.guiScaledHeight
-
-        val textureWidth = 169;
-        val textureHeight = 101;
-
-        val x = screenWidth - 181;
-        val y = (screenHeight - textureHeight) / 2;
+        val x = posX.toInt()
+        val y = posY.toInt()
 
         val opacity = CobblemonClient.battleOverlay.opacity
 
@@ -56,12 +127,12 @@ object BattleConditionsOverlay {
             textureLocation,
             x,
             y,
-            textureHeight,
-            textureWidth,
+            TEXTURE_HEIGHT,
+            TEXTURE_WIDTH,
             0,
             0,
-            textureWidth,
-            textureHeight,
+            TEXTURE_WIDTH,
+            TEXTURE_HEIGHT,
             0,
             1,
             1,

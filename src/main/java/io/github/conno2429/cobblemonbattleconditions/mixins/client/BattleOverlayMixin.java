@@ -1,6 +1,5 @@
 package io.github.conno2429.cobblemonbattleconditions.mixins.client;
 
-
 import com.cobblemon.mod.common.client.gui.battle.BattleOverlay;
 import io.github.conno2429.cobblemonbattleconditions.CobblemonBattleConditionsMod;
 import io.github.conno2429.cobblemonbattleconditions.client.BattleConditionsOverlay;
@@ -13,14 +12,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(BattleOverlay.class)
-public abstract class ConditionsDisplayGUIMixin {
+public abstract class BattleOverlayMixin {
 
     @Inject(method = "render", at = @At(value = "TAIL"))
     public void conditionsRenderMixin(GuiGraphics context, DeltaTracker tickDelta, CallbackInfo ci) {
-        if (CobblemonBattleConditionsMod.INSTANCE.isActive()) {
-            if (CobblemonBattleConditionsClient.INSTANCE.getToggleConditions()) {
-                BattleConditionsOverlay.INSTANCE.renderConditionsOverlay(context);
-            }
+        if (!CobblemonBattleConditionsMod.INSTANCE.isActive() || !CobblemonBattleConditionsClient.INSTANCE.getToggleConditions()) {
+            return;
         }
+
+        BattleConditionsOverlay.INSTANCE.renderConditionsOverlay(context);
     }
 }

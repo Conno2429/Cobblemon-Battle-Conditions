@@ -4,7 +4,7 @@
   "package": "io.github.conno2429.cobblemonbattleconditions.mixins",
   "mixins": [
     "PokemonBattleMixin",
-    "client.ConditionsDisplayGUIMixin",
+    "client.BattleOverlayMixin",
     "showdown.AbilityInstructionMixin",
     "showdown.FaintInstructionMixin",
     "showdown.FieldEndInstructionMixin",
